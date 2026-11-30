@@ -30,20 +30,20 @@ class Contenedor:   # Se crea la clase Contenerdor
             self.var_compartida -= 1
             self.monitor.notify_all()
 
-    def leer_valor(self):
+    def leer_valor(self): # Método para leer valor
         with self.monitor:
             return self.var_compartida
 
 def hilo_productor(contenedor, iteraciones, intervalo):
     for _ in range(iteraciones):
         contenedor.incrementar() # incremento
-        time.sleep(0.2)
+        time.sleep(intervalo)
 
 
 def hilo_consumidor(contenedor, iteraciones, intervalo):
     for _ in range(iteraciones):
         contenedor.decrementar()
-        time.sleep(0.2)
+        time.sleep(intervalo)
 
 
 def hilo_visualizador(contenedor, valores, finalizar):
@@ -57,6 +57,8 @@ class Grafica:
         self.fig = plt.figure()
         self.ax = self.fig.add_subplot(111)
         self.hl, = self.ax.plot(self.datos_grafica)
+        self.ax.set_xlabel("Muestra")
+        self.ax.set_ylabel("Variable compartida")
         plt.ylim(contenedor.MIN_VALOR-1, contenedor.MAX_VALOR+1)
         plt.xlim(0, len(valores))
         plt.show()
@@ -64,7 +66,7 @@ class Grafica:
 
 if __name__ == "__main__":
     contenedor = Contenedor() # Generamos un objeto de la clase contenedor
-    valores = [] # Creamos un vector para guardar los datos
+    valores = [contenedor.var_compartida,] # Creamos un vector para guardar los datos
     finalizar = threading.Event() # Crea un evento de finalización para avisar a los hilos
 
     visualizador = threading.Thread(target=hilo_visualizador, args=(contenedor, valores, finalizar))
@@ -77,13 +79,16 @@ if __name__ == "__main__":
         hilos.extend((productor, consumidor)) # Añadimos los hilos a la lista de hilos 
 
     visualizador.start() # Lanzamos el hilo visualizador
+    print("Vamos a lanzar los hilos")
     for hilo in hilos: # bucle para lanzar todos los hilos creados en la lista
         hilo.start()
 
     for hilo in hilos: # bucle para Esperar a todos los hilos 
         hilo.join()
+    print("Los hilos han terminado")
     finalizar.set() # seteamos finalizar como condicion para visualizar
     visualizador.join() #Espera a que termine visualizar
+    print("Imprimiendo Gráfica...")
     Grafica(valores) # lanza gráfica
     
 

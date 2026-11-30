@@ -1,1 +1,10 @@
 .vscode/
+# Entorno virtual
+eoii-venv/
+.venv/
+venv/
+
+# Archivos que no quiero subir
+*.pdf
+*.zip
+*.proj
